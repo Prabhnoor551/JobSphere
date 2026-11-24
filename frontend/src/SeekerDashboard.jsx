@@ -42,6 +42,7 @@ function SeekerDashboard() {
     "Java Developer Intern - CodeWorks"
   ];
 
+  // FETCH APPLICATIONS
   const fetchApplications = useCallback(async () => {
     try {
       const response = await fetch(
@@ -89,6 +90,8 @@ function SeekerDashboard() {
 
   return (
     <div className="page-container">
+
+      {/* JOB SEEKER NAVBAR */}
       <nav className="navbar">
         <Link to="/" className="logo">
           Job<span>Sphere</span>
@@ -97,7 +100,9 @@ function SeekerDashboard() {
         <div className="nav-links">
           <Link to="/">Home</Link>
           <Link to="/jobs">Find Jobs</Link>
-          <Link to="/dashboard/seeker">My Dashboard</Link>
+          <Link to="/dashboard/seeker">Dashboard</Link>
+          <a href="#my-applications">My Applications</a>
+          <a href="#saved-jobs">Saved Jobs</a>
         </div>
 
         <div className="nav-buttons">
@@ -112,6 +117,7 @@ function SeekerDashboard() {
         </div>
       </nav>
 
+      {/* PAGE HEADER */}
       <section className="page-header">
         <p className="tagline">JOB SEEKER AREA</p>
         <h1>My <span>Dashboard</span></h1>
@@ -119,6 +125,8 @@ function SeekerDashboard() {
       </section>
 
       <main className="dashboard-container">
+
+        {/* WELCOME SECTION */}
         <div className="welcome-card">
           <div className="profile-icon">
             <User size={32} />
@@ -136,6 +144,7 @@ function SeekerDashboard() {
           </Link>
         </div>
 
+        {/* DASHBOARD STATS */}
         <div className="dashboard-stats">
           <div className="dashboard-stat">
             <FileText size={25} />
@@ -156,7 +165,11 @@ function SeekerDashboard() {
           </div>
         </div>
 
-        <section className="dashboard-section">
+        {/* MY APPLICATIONS */}
+        <section
+          className="dashboard-section"
+          id="my-applications"
+        >
           <h2>My Applications</h2>
 
           {loading ? (
@@ -225,7 +238,11 @@ function SeekerDashboard() {
           )}
         </section>
 
-        <section className="dashboard-section">
+        {/* SAVED JOBS */}
+        <section
+          className="dashboard-section"
+          id="saved-jobs"
+        >
           <h2>Saved Jobs</h2>
 
           <div className="saved-jobs-list">
@@ -238,12 +255,15 @@ function SeekerDashboard() {
             ))}
           </div>
         </section>
+
       </main>
 
+      {/* FOOTER */}
       <footer>
         <h2>Job<span>Sphere</span></h2>
         <p>Connecting talent with opportunity.</p>
       </footer>
+
     </div>
   );
 }

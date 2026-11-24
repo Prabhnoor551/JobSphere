@@ -183,15 +183,18 @@ function RecruiterDashboard() {
 
   return (
     <div className="page-container">
+
+      {/* RECRUITER NAVBAR */}
       <nav className="navbar">
-        <Link to="/" className="logo">
+        <Link to="/dashboard/recruiter" className="logo">
           Job<span>Sphere</span>
         </Link>
 
         <div className="nav-links">
-          <Link to="/">Home</Link>
-          <Link to="/jobs">Find Jobs</Link>
-          <Link to="/dashboard/recruiter">My Dashboard</Link>
+          <Link to="/dashboard/recruiter">Dashboard</Link>
+          <Link to="/post-job">Post a Job</Link>
+          <a href="#my-jobs">My Jobs</a>
+          <a href="#received-applications">Applications</a>
         </div>
 
         <div className="nav-buttons">
@@ -262,7 +265,7 @@ function RecruiterDashboard() {
         </div>
 
         {/* POSTED JOBS */}
-        <section className="dashboard-section">
+        <section className="dashboard-section" id="my-jobs">
           <h2>My Posted Jobs</h2>
 
           {loading ? (
@@ -329,7 +332,10 @@ function RecruiterDashboard() {
         </section>
 
         {/* RECEIVED APPLICATIONS */}
-        <section className="dashboard-section">
+        <section
+          className="dashboard-section"
+          id="received-applications"
+        >
           <h2>Received Applications</h2>
 
           {applicationLoading ? (
