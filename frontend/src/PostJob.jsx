@@ -1,6 +1,11 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, BriefcaseBusiness, LogOut } from "lucide-react";
+import {
+  ArrowLeft,
+  BriefcaseBusiness,
+  LogOut
+} from "lucide-react";
 
 const API_URL = "https://jobsphere-backend-6v1x.onrender.com";
 
@@ -23,6 +28,7 @@ function PostJob() {
     salary: "",
     description: ""
   });
+
   const [submitting, setSubmitting] = useState(false);
 
   const handleLogout = () => {
@@ -33,6 +39,7 @@ function PostJob() {
 
   const handleChange = (event) => {
     const { name, value } = event.target;
+
     setFormData((previousFormData) => ({
       ...previousFormData,
       [name]: value
@@ -80,15 +87,20 @@ function PostJob() {
 
   return (
     <div className="page-container">
+
+      {/* RECRUITER NAVBAR */}
       <nav className="navbar">
-        <Link to="/" className="logo">
+        <Link to="/dashboard/recruiter" className="logo">
           Job<span>Sphere</span>
         </Link>
 
         <div className="nav-links">
-          <Link to="/">Home</Link>
-          <Link to="/jobs">Find Jobs</Link>
-          <Link to="/dashboard/recruiter">My Dashboard</Link>
+          <Link to="/dashboard/recruiter">Dashboard</Link>
+          <Link to="/post-job">Post a Job</Link>
+          <a href="/dashboard/recruiter#my-jobs">My Jobs</a>
+          <a href="/dashboard/recruiter#received-applications">
+            Applications
+          </a>
         </div>
 
         <div className="nav-buttons">
@@ -106,27 +118,35 @@ function PostJob() {
       <section className="page-header">
         <p className="tagline">RECRUITER AREA</p>
         <h1>Post a <span>New Job</span></h1>
-        <p>Share your job opportunity and connect with suitable candidates.</p>
+        <p>
+          Share your job opportunity and connect with suitable candidates.
+        </p>
       </section>
 
       <main className="post-job-container">
+
         <Link to="/dashboard/recruiter" className="back-link">
           <ArrowLeft size={18} />
           Back to Dashboard
         </Link>
 
         <div className="post-job-card">
+
           <div className="post-job-heading">
             <div className="profile-icon">
               <BriefcaseBusiness size={30} />
             </div>
+
             <div>
               <h2>Job Details</h2>
-              <p>Enter the details of the position you want to publish.</p>
+              <p>
+                Enter the details of the position you want to publish.
+              </p>
             </div>
           </div>
 
           <form className="job-form" onSubmit={handleSubmit}>
+
             <div className="post-job-field">
               <label>Job Title</label>
               <input
@@ -216,6 +236,7 @@ function PostJob() {
                 {submitting ? "Publishing..." : "Publish Job"}
               </button>
             </div>
+
           </form>
         </div>
       </main>
@@ -224,6 +245,7 @@ function PostJob() {
         <h2>Job<span>Sphere</span></h2>
         <p>Connecting talent with opportunity.</p>
       </footer>
+
     </div>
   );
 }

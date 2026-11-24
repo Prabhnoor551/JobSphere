@@ -1,5 +1,12 @@
 
-import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import { useState } from "react";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Link,
+  useNavigate
+} from "react-router-dom";
 
 import {
   BriefcaseBusiness,
@@ -7,7 +14,8 @@ import {
   MapPin,
   Users,
   Building2,
-  ArrowRight
+  ArrowRight,
+  LogOut
 } from "lucide-react";
 
 import Login from "./Loginpage.jsx";
@@ -21,6 +29,23 @@ import PostJob from "./PostJob.jsx";
 import "./App.css";
 
 function Home() {
+  const navigate = useNavigate();
+
+  const [user, setUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("user"));
+    } catch {
+      return null;
+    }
+  });
+
+  const handleLogout = () => {
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
+    setUser(null);
+    navigate("/login");
+  };
+
   const categories = [
     "Software Development",
     "Data Science",
@@ -60,24 +85,61 @@ function Home() {
   return (
     <div className="app">
 
+      {/* ROLE BASED NAVBAR */}
       <nav className="navbar">
         <Link to="/" className="logo">
           Job<span>Sphere</span>
         </Link>
 
         <div className="nav-links">
-          <Link to="/">Home</Link>
-          <Link to="/jobs">Find Jobs</Link>
-          <a href="#categories">Categories</a>
-          <a href="#about">About</a>
+          {user?.role === "recruiter" ? (
+            <>
+              <Link to="/dashboard/recruiter">Dashboard</Link>
+              <Link to="/post-job">Post a Job</Link>
+              <Link to="/dashboard/recruiter#my-jobs">My Jobs</Link>
+              <Link to="/dashboard/recruiter#received-applications">
+                Applications
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link to="/">Home</Link>
+              <Link to="/jobs">Find Jobs</Link>
+              <a href="#categories">Categories</a>
+              <a href="#about">About</a>
+
+              {user?.role === "seeker" && (
+                <Link to="/dashboard/seeker">My Dashboard</Link>
+              )}
+            </>
+          )}
         </div>
 
         <div className="nav-buttons">
-          <Link to="/login" className="login-btn">Login</Link>
-          <Link to="/register" className="register-btn">Register</Link>
+          {user ? (
+            <button
+              type="button"
+              className="login-btn"
+              onClick={handleLogout}
+            >
+              <LogOut size={16} />
+              Logout
+            </button>
+          ) : (
+            <>
+              <Link to="/login" className="login-btn">
+                Login
+              </Link>
+
+              <Link to="/register" className="register-btn">
+                Register
+              </Link>
+            </>
+          )}
         </div>
       </nav>
 
+      {/* HERO SECTION */}
       <section className="hero" id="home">
         <div className="hero-content">
           <p className="tagline">YOUR CAREER STARTS HERE</p>
@@ -101,7 +163,7 @@ function Home() {
                 placeholder="Explore available jobs"
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
-                    window.location.href = "/jobs";
+                    navigate("/jobs");
                   }
                 }}
               />
@@ -114,7 +176,7 @@ function Home() {
                 placeholder="Location"
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
-                    window.location.href = "/jobs";
+                    navigate("/jobs");
                   }
                 }}
               />
@@ -131,6 +193,7 @@ function Home() {
         </div>
       </section>
 
+      {/* STATISTICS */}
       <section className="stats">
         <div>
           <Users size={28} />
@@ -151,6 +214,7 @@ function Home() {
         </div>
       </section>
 
+      {/* CATEGORIES */}
       <section className="section" id="categories">
         <div className="section-heading">
           <p>EXPLORE OPPORTUNITIES</p>
@@ -172,6 +236,7 @@ function Home() {
         </div>
       </section>
 
+      {/* FEATURED JOBS */}
       <section className="section" id="jobs">
         <div className="section-heading">
           <p>RECENT OPPORTUNITIES</p>
@@ -192,13 +257,15 @@ function Home() {
                 <span>
                   <MapPin size={15} /> {job.location}
                 </span>
+
                 <span>{job.type}</span>
               </div>
 
               <div className="job-bottom">
                 <strong>{job.salary}</strong>
-                <Link to={`/jobs/${job.id}`}>
-                  View Job <ArrowRight size={16} />
+
+                <Link to="/jobs">
+                  View Jobs <ArrowRight size={16} />
                 </Link>
               </div>
             </div>
@@ -212,6 +279,7 @@ function Home() {
         </div>
       </section>
 
+      {/* FOOTER */}
       <footer id="about">
         <h2>Job<span>Sphere</span></h2>
         <p>Connecting talent with opportunity.</p>
@@ -231,14 +299,17 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/jobs" element={<Jobs />} />
         <Route path="/jobs/:id" element={<JobDetails />} />
+
         <Route
           path="/dashboard/seeker"
           element={<SeekerDashboard />}
         />
+
         <Route
           path="/dashboard/recruiter"
           element={<RecruiterDashboard />}
         />
+
         <Route path="/post-job" element={<PostJob />} />
       </Routes>
     </BrowserRouter>

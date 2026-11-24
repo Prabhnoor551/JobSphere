@@ -1,16 +1,29 @@
 
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Search,
   MapPin,
   BriefcaseBusiness,
-  ArrowRight
+  ArrowRight,
+  LogOut
 } from "lucide-react";
 
 import "./jobs.css";
 
+const API_URL = "https://jobsphere-backend-6v1x.onrender.com";
+
 function Jobs() {
+  const navigate = useNavigate();
+
+  const [user] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("user"));
+    } catch {
+      return null;
+    }
+  });
+
   const [jobsData, setJobsData] = useState([]);
   const [search, setSearch] = useState("");
   const [location, setLocation] = useState("");
@@ -18,17 +31,28 @@ function Jobs() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const handleLogout = () => {
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
+    navigate("/login");
+  };
+
   useEffect(() => {
     const fetchJobs = async () => {
       try {
-        const response = await fetch("https://jobsphere-backend-6v1x.onrender.com");
+        const response = await fetch(`${API_URL}/api/jobs`);
         const data = await response.json();
 
         if (!response.ok) {
           throw new Error(data.message || "Failed to fetch jobs");
         }
 
-        setJobsData(data.jobs || []);
+        const allJobs = Array.isArray(data)
+          ? data
+          : data.jobs || [];
+
+        setJobsData(allJobs);
+        setError("");
       } catch (error) {
         console.error("Error fetching jobs:", error);
         setError("Unable to load jobs. Please try again.");
@@ -68,23 +92,56 @@ function Jobs() {
   return (
     <div className="page-container">
 
+      {/* NAVBAR */}
       <nav className="navbar">
         <Link to="/" className="logo">
           Job<span>Sphere</span>
         </Link>
 
         <div className="nav-links">
-          <Link to="/">Home</Link>
-          <Link to="/jobs">Find Jobs</Link>
-          <Link to="/dashboard/seeker">My Dashboard</Link>
+          {user?.role === "recruiter" ? (
+            <>
+              <Link to="/dashboard/recruiter">Dashboard</Link>
+              <Link to="/post-job">Post a Job</Link>
+              <Link to="/dashboard/recruiter#received-applications">
+                Applications
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link to="/">Home</Link>
+              <Link to="/jobs">Find Jobs</Link>
+              {user?.role === "seeker" && (
+                <Link to="/dashboard/seeker">My Dashboard</Link>
+              )}
+            </>
+          )}
         </div>
 
         <div className="nav-buttons">
-          <Link to="/login" className="login-btn">Login</Link>
-          <Link to="/register" className="register-btn">Register</Link>
+          {user ? (
+            <button
+              type="button"
+              className="login-btn"
+              onClick={handleLogout}
+            >
+              <LogOut size={16} />
+              Logout
+            </button>
+          ) : (
+            <>
+              <Link to="/login" className="login-btn">
+                Login
+              </Link>
+              <Link to="/register" className="register-btn">
+                Register
+              </Link>
+            </>
+          )}
         </div>
       </nav>
 
+      {/* PAGE HEADER */}
       <section className="page-header">
         <p className="tagline">FIND YOUR NEXT OPPORTUNITY</p>
 
@@ -99,6 +156,7 @@ function Jobs() {
 
       <main className="jobs-page-content">
 
+        {/* FILTERS */}
         <div className="filter-panel">
 
           <div className="filter-input">
@@ -131,6 +189,7 @@ function Jobs() {
             <option value="Full Time">Full Time</option>
             <option value="Part Time">Part Time</option>
             <option value="Internship">Internship</option>
+            <option value="Remote">Remote</option>
           </select>
 
           <button className="clear-btn" onClick={clearFilters}>
@@ -139,11 +198,14 @@ function Jobs() {
 
         </div>
 
+        {/* RESULTS */}
         <div className="results-heading">
           <div>
             <h2>Latest Job Openings</h2>
             <p>
-              {loading ? "Loading jobs..." : `${filteredJobs.length} jobs found`}
+              {loading
+                ? "Loading jobs..."
+                : `${filteredJobs.length} jobs found`}
             </p>
           </div>
         </div>
@@ -164,7 +226,6 @@ function Jobs() {
           <div className="jobs-grid">
 
             {filteredJobs.map((job) => (
-
               <div className="job-card" key={job._id}>
 
                 <div className="job-icon">
@@ -199,7 +260,6 @@ function Jobs() {
                 </div>
 
               </div>
-
             ))}
 
           </div>
