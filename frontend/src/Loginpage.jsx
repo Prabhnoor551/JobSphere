@@ -4,6 +4,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { BriefcaseBusiness } from "lucide-react";
 import "./Auth.css";
 
+const API_URL = "https://jobsphere-backend-6v1x.onrender.com";
+
 function Login() {
   const [role, setRole] = useState("Job Seeker");
   const [email, setEmail] = useState("");
@@ -19,7 +21,7 @@ function Login() {
 
     try {
       const response = await fetch(
-        "https://jobsphere-backend-6v1x.onrender.com",
+        `${API_URL}/api/auth/login`,
         {
           method: "POST",
           headers: {
@@ -48,10 +50,7 @@ function Login() {
       }
 
       localStorage.setItem("token", data.token);
-      localStorage.setItem(
-        "user",
-        JSON.stringify(data.user)
-      );
+      localStorage.setItem("user", JSON.stringify(data.user));
 
       alert("Login successful!");
 
@@ -94,9 +93,7 @@ function Login() {
           <div className="role-options">
             <button
               type="button"
-              className={
-                role === "Job Seeker" ? "role-active" : ""
-              }
+              className={role === "Job Seeker" ? "role-active" : ""}
               onClick={() => setRole("Job Seeker")}
             >
               Job Seeker
@@ -104,9 +101,7 @@ function Login() {
 
             <button
               type="button"
-              className={
-                role === "Recruiter" ? "role-active" : ""
-              }
+              className={role === "Recruiter" ? "role-active" : ""}
               onClick={() => setRole("Recruiter")}
             >
               Recruiter
