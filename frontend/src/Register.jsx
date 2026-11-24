@@ -4,6 +4,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { UserPlus } from "lucide-react";
 import "./Auth.css";
 
+const API_URL = "https://jobsphere-backend-6v1x.onrender.com";
+
 function Register() {
   const [role, setRole] = useState("Job Seeker");
   const [name, setName] = useState("");
@@ -26,7 +28,7 @@ function Register() {
       setLoading(true);
 
       const response = await fetch(
-        "https://jobsphere-backend-6v1x.onrender.com",
+        `${API_URL}/api/auth/register`,
         {
           method: "POST",
           headers: {
@@ -52,8 +54,8 @@ function Register() {
       navigate("/login");
 
     } catch (error) {
+      console.error("Registration Error:", error);
       alert("Cannot connect to server. Please try again.");
-      console.log(error);
     } finally {
       setLoading(false);
     }
