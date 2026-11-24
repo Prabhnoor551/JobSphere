@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 
+const API_URL = "https://jobsphere-backend-6v1x.onrender.com";
+
 function JobDetails() {
   const { id } = useParams();
 
@@ -12,9 +14,7 @@ function JobDetails() {
   useEffect(() => {
     const fetchJob = async () => {
       try {
-        const response = await fetch(
-          "http://localhost:5001/api/jobs"
-        );
+        const response = await fetch(`${API_URL}/api/jobs`);
 
         const data = await response.json();
 
@@ -41,9 +41,7 @@ function JobDetails() {
   // Apply for Job
   const handleApply = async () => {
     try {
-      const user = JSON.parse(
-        localStorage.getItem("user")
-      );
+      const user = JSON.parse(localStorage.getItem("user"));
 
       if (!user) {
         alert("Please login first!");
@@ -58,7 +56,7 @@ function JobDetails() {
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        "http://localhost:5001/api/applications",
+        `${API_URL}/api/applications`,
         {
           method: "POST",
           headers: {

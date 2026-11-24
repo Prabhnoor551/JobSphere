@@ -11,7 +11,7 @@ import {
   LogOut
 } from "lucide-react";
 
-const API_URL = "http://localhost:5001";
+const API_URL = "https://jobsphere-backend-6v1x.onrender.com";
 
 function RecruiterDashboard() {
   const navigate = useNavigate();

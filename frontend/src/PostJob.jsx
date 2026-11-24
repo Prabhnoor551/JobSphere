@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, BriefcaseBusiness, LogOut } from "lucide-react";
 
-const API_URL = "http://localhost:5001";
+const API_URL = "https://jobsphere-backend-6v1x.onrender.com";
 
 function PostJob() {
   const navigate = useNavigate();

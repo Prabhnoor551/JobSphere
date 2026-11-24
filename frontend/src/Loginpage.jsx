@@ -19,7 +19,7 @@ function Login() {
 
     try {
       const response = await fetch(
-        "http://localhost:5000/api/auth/login",
+        "https://jobsphere-backend-6v1x.onrender.com",
         {
           method: "POST",
           headers: {

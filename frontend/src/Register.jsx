@@ -26,7 +26,7 @@ function Register() {
       setLoading(true);
 
       const response = await fetch(
-        "http://localhost:5000/api/auth/register",
+        "https://jobsphere-backend-6v1x.onrender.com",
         {
           method: "POST",
           headers: {
