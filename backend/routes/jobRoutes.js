@@ -9,7 +9,7 @@ import {
 
 const router = express.Router();
 
-// Get all jobs
+// Get all jobs or filtered jobs
 router.get("/", getJobs);
 
 // Create a new job

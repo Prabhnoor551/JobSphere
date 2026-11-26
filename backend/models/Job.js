@@ -15,11 +15,25 @@ const jobSchema = new mongoose.Schema(
     },
     location: {
       type: String,
-      required: true
+      required: true,
+      trim: true
     },
     jobType: {
       type: String,
-      required: true
+      required: true,
+      trim: true
+    },
+    category: {
+      type: String,
+      required: true,
+      enum: [
+        "Software Development",
+        "Data Science",
+        "Marketing",
+        "Design",
+        "Finance",
+        "Human Resources"
+      ]
     },
     salary: {
       type: String,

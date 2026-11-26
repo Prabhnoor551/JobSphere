@@ -28,6 +28,15 @@ import PostJob from "./PostJob.jsx";
 
 import "./App.css";
 
+const categories = [
+  "Software Development",
+  "Data Science",
+  "Marketing",
+  "Design",
+  "Finance",
+  "Human Resources"
+];
+
 function Home() {
   const navigate = useNavigate();
 
@@ -39,6 +48,10 @@ function Home() {
     }
   });
 
+  const [keyword, setKeyword] = useState("");
+  const [location, setLocation] = useState("");
+  const [jobType, setJobType] = useState("All");
+
   const handleLogout = () => {
     localStorage.removeItem("user");
     localStorage.removeItem("token");
@@ -46,14 +59,35 @@ function Home() {
     navigate("/login");
   };
 
-  const categories = [
-    "Software Development",
-    "Data Science",
-    "Marketing",
-    "Design",
-    "Finance",
-    "Human Resources"
-  ];
+  const handleSearch = (event) => {
+    event.preventDefault();
+
+    const params = new URLSearchParams();
+
+    if (keyword.trim()) {
+      params.set("search", keyword.trim());
+    }
+
+    if (location.trim()) {
+      params.set("location", location.trim());
+    }
+
+    if (jobType !== "All") {
+      params.set("jobType", jobType);
+    }
+
+    navigate(`/jobs${params.toString() ? `?${params.toString()}` : ""}`);
+  };
+
+  const clearSearch = () => {
+    setKeyword("");
+    setLocation("");
+    setJobType("All");
+  };
+
+  const searchPopularKeyword = (value) => {
+    navigate(`/jobs?search=${encodeURIComponent(value)}`);
+  };
 
   const featuredJobs = [
     {
@@ -85,7 +119,6 @@ function Home() {
   return (
     <div className="app">
 
-      {/* ROLE BASED NAVBAR */}
       <nav className="navbar">
         <Link to="/" className="logo">
           Job<span>Sphere</span>
@@ -139,7 +172,7 @@ function Home() {
         </div>
       </nav>
 
-      {/* HERO SECTION */}
+      {/* HERO AND SMART SEARCH */}
       <section className="hero" id="home">
         <div className="hero-content">
           <p className="tagline">YOUR CAREER STARTS HERE</p>
@@ -155,17 +188,14 @@ function Home() {
             and take the next step in your career.
           </p>
 
-          <div className="search-box">
+          <form className="search-box" onSubmit={handleSearch}>
             <div className="search-field">
               <Search size={20} />
               <input
                 type="text"
-                placeholder="Explore available jobs"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    navigate("/jobs");
-                  }
-                }}
+                placeholder="Job title, company or skills"
+                value={keyword}
+                onChange={(event) => setKeyword(event.target.value)}
               />
             </div>
 
@@ -174,22 +204,55 @@ function Home() {
               <input
                 type="text"
                 placeholder="Location"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    navigate("/jobs");
-                  }
-                }}
+                value={location}
+                onChange={(event) => setLocation(event.target.value)}
               />
             </div>
 
-            <Link to="/jobs" className="search-btn">
-              Search Jobs
-            </Link>
-          </div>
+            <select
+              value={jobType}
+              onChange={(event) => setJobType(event.target.value)}
+              aria-label="Select job type"
+            >
+              <option value="All">All Job Types</option>
+              <option value="Full Time">Full Time</option>
+              <option value="Part Time">Part Time</option>
+              <option value="Internship">Internship</option>
+              <option value="Remote">Remote</option>
+            </select>
 
-          <p className="popular-search">
-            Popular: React Developer, Java, Data Analyst
-          </p>
+            <button type="submit" className="search-btn">
+              Search Jobs
+            </button>
+          </form>
+
+          <button
+            type="button"
+            className="clear-btn"
+            onClick={clearSearch}
+          >
+            Clear Filters
+          </button>
+
+          <div className="popular-search">
+            <strong>Popular Searches: </strong>
+
+            {[
+              "Frontend Developer",
+              "Java Developer",
+              "React Developer",
+              "Internship",
+              "Remote"
+            ].map((item) => (
+              <button
+                type="button"
+                key={item}
+                onClick={() => searchPopularKeyword(item)}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -224,7 +287,7 @@ function Home() {
         <div className="category-grid">
           {categories.map((category) => (
             <Link
-              to="/jobs"
+              to={`/jobs?category=${encodeURIComponent(category)}`}
               className="category-card"
               key={category}
             >

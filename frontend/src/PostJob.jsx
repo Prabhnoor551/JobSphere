@@ -9,6 +9,15 @@ import {
 
 const API_URL = "https://jobsphere-backend-6v1x.onrender.com";
 
+const categories = [
+  "Software Development",
+  "Data Science",
+  "Marketing",
+  "Design",
+  "Finance",
+  "Human Resources"
+];
+
 function PostJob() {
   const navigate = useNavigate();
 
@@ -25,6 +34,7 @@ function PostJob() {
     company: "",
     location: "",
     jobType: "",
+    category: "",
     salary: "",
     description: ""
   });
@@ -88,7 +98,6 @@ function PostJob() {
   return (
     <div className="page-container">
 
-      {/* RECRUITER NAVBAR */}
       <nav className="navbar">
         <Link to="/dashboard/recruiter" className="logo">
           Job<span>Sphere</span>
@@ -176,7 +185,7 @@ function PostJob() {
               <input
                 type="text"
                 name="location"
-                placeholder="e.g. Chandigarh"
+                placeholder="e.g. Chandigarh or Remote"
                 value={formData.location}
                 onChange={handleChange}
                 required
@@ -199,7 +208,25 @@ function PostJob() {
               </select>
             </div>
 
-            <div className="post-job-field full-width">
+            <div className="post-job-field">
+              <label>Job Category</label>
+              <select
+                name="category"
+                value={formData.category}
+                onChange={handleChange}
+                required
+              >
+                <option value="">Select Job Category</option>
+
+                {categories.map((category) => (
+                  <option value={category} key={category}>
+                    {category}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="post-job-field">
               <label>Salary</label>
               <input
                 type="text"
@@ -215,7 +242,7 @@ function PostJob() {
               <label>Job Description</label>
               <textarea
                 name="description"
-                placeholder="Describe the job responsibilities and requirements..."
+                placeholder="Describe the job responsibilities, skills and requirements..."
                 value={formData.description}
                 onChange={handleChange}
                 rows="6"
