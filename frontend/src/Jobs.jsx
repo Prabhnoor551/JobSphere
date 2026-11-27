@@ -12,6 +12,7 @@ import {
   RefreshCw
 } from "lucide-react";
 
+import Navbar from "./Navbar.jsx";
 import "./jobs.css";
 
 const API_URL = "https://jobsphere-backend-6v1x.onrender.com";
@@ -50,15 +51,18 @@ function Jobs() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const queryString = useMemo(() => {
-    return searchParams.toString();
-  }, [searchParams]);
+  const queryString = useMemo(
+    () => searchParams.toString(),
+    [searchParams]
+  );
 
   useEffect(() => {
-    setSearch(searchParams.get("search") || "");
-    setLocation(searchParams.get("location") || "");
-    setJobType(searchParams.get("jobType") || "All");
-    setCategory(searchParams.get("category") || "All");
+    const params = new URLSearchParams(queryString);
+
+    setSearch(params.get("search") || "");
+    setLocation(params.get("location") || "");
+    setJobType(params.get("jobType") || "All");
+    setCategory(params.get("category") || "All");
   }, [queryString]);
 
   useEffect(() => {
@@ -68,7 +72,7 @@ function Jobs() {
         setError("");
 
         const response = await fetch(
-          `${API_URL}/api/jobs?${queryString}`
+          `${API_URL}/api/jobs${queryString ? `?${queryString}` : ""}`
         );
 
         const data = await response.json();
@@ -85,31 +89,24 @@ function Jobs() {
           ? data.similarJobs
           : [];
 
-        // Extra frontend category verification
         const selectedCategory = (
-          searchParams.get("category") || "All"
+          new URLSearchParams(queryString).get("category") || "All"
         ).trim().toLowerCase();
 
-        const categoryFilteredJobs =
-          selectedCategory === "all"
-            ? fetchedJobs
-            : fetchedJobs.filter(
-                (job) =>
-                  (job.category || "").trim().toLowerCase() ===
-                  selectedCategory
-              );
+        const filterByCategory = (list) => {
+          if (selectedCategory === "all") {
+            return list;
+          }
 
-        const categoryFilteredSimilar =
-          selectedCategory === "all"
-            ? fetchedSimilarJobs
-            : fetchedSimilarJobs.filter(
-                (job) =>
-                  (job.category || "").trim().toLowerCase() ===
-                  selectedCategory
-              );
+          return list.filter(
+            (job) =>
+              (job.category || "").trim().toLowerCase() ===
+              selectedCategory
+          );
+        };
 
-        setJobs(categoryFilteredJobs);
-        setSimilarJobs(categoryFilteredSimilar);
+        setJobs(filterByCategory(fetchedJobs));
+        setSimilarJobs(filterByCategory(fetchedSimilarJobs));
       } catch (err) {
         console.error("Fetch Jobs Error:", err);
         setError(err.message || "Something went wrong");
@@ -121,17 +118,28 @@ function Jobs() {
     };
 
     fetchJobs();
-  }, [queryString, searchParams]);
+  }, [queryString]);
 
-  const handleSearch = (e) => {
-    e.preventDefault();
+  const handleSearch = (event) => {
+    event.preventDefault();
 
     const params = new URLSearchParams();
 
-    if (search.trim()) params.set("search", search.trim());
-    if (location.trim()) params.set("location", location.trim());
-    if (jobType !== "All") params.set("jobType", jobType);
-    if (category !== "All") params.set("category", category);
+    if (search.trim()) {
+      params.set("search", search.trim());
+    }
+
+    if (location.trim()) {
+      params.set("location", location.trim());
+    }
+
+    if (category !== "All") {
+      params.set("category", category);
+    }
+
+    if (jobType !== "All") {
+      params.set("jobType", jobType);
+    }
 
     setSearchParams(params);
   };
@@ -139,8 +147,8 @@ function Jobs() {
   const clearFilters = () => {
     setSearch("");
     setLocation("");
-    setJobType("All");
     setCategory("All");
+    setJobType("All");
     setSearchParams({});
   };
 
@@ -174,9 +182,7 @@ function Jobs() {
         {job.category}
       </div>
 
-      <p className="job-salary">
-        {job.salary}
-      </p>
+      <p className="job-salary">{job.salary}</p>
 
       <div className="job-bottom">
         <span className="job-label">Explore opportunity</span>
@@ -191,6 +197,11 @@ function Jobs() {
 
   return (
     <div className="page-container">
+
+      {/* COMMON NAVBAR */}
+      <Navbar />
+
+      {/* FIND JOBS HERO */}
       <section className="jobs-hero">
         <div className="jobs-hero-content">
           <span className="jobs-eyebrow">
@@ -209,6 +220,8 @@ function Jobs() {
       </section>
 
       <main className="jobs-page-content">
+
+        {/* SEARCH AND FILTERS */}
         <form className="filter-panel" onSubmit={handleSearch}>
           <div className="filter-input">
             <Search size={19} />
@@ -268,6 +281,7 @@ function Jobs() {
           </button>
         </form>
 
+        {/* RESULTS HEADING */}
         <div className="results-heading">
           <div>
             <span className="results-eyebrow">
@@ -283,7 +297,8 @@ function Jobs() {
             </h2>
 
             <p>
-              {jobs.length} matching job{jobs.length !== 1 ? "s" : ""} found
+              {jobs.length} matching job
+              {jobs.length !== 1 ? "s" : ""} found
             </p>
           </div>
 
@@ -293,6 +308,7 @@ function Jobs() {
           </div>
         </div>
 
+        {/* JOB RESULTS */}
         {loading ? (
           <div className="empty-state">
             <RefreshCw size={30} className="loading-icon" />
@@ -323,7 +339,7 @@ function Jobs() {
               </p>
             </div>
 
-            {similarJobs.length > 0 && (
+            {similarJobs.length > 0 ? (
               <section className="similar-jobs-section">
                 <div className="results-heading">
                   <div>
@@ -345,9 +361,7 @@ function Jobs() {
                   ))}
                 </div>
               </section>
-            )}
-
-            {similarJobs.length === 0 && (
+            ) : (
               <div className="no-similar-message">
                 No similar jobs are available right now.
                 Check back after more jobs are posted.

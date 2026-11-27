@@ -1,13 +1,16 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+
 import {
   User,
   BriefcaseBusiness,
   Bookmark,
   FileText,
   MapPin,
-  LogOut
+  LogOut,
+  Sparkles,
+  ArrowRight
 } from "lucide-react";
 
 const API_URL = "https://jobsphere-backend-6v1x.onrender.com";
@@ -42,11 +45,15 @@ function SeekerDashboard() {
     "Java Developer Intern - CodeWorks"
   ];
 
-  // FETCH APPLICATIONS
   const fetchApplications = useCallback(async () => {
     try {
       const response = await fetch(
-        `${API_URL}/api/applications/my?seekerId=${encodeURIComponent(user.id)}`
+        `${API_URL}/api/applications/my?seekerId=${encodeURIComponent(user.id)}`,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`
+          }
+        }
       );
 
       const data = await response.json();
@@ -91,7 +98,6 @@ function SeekerDashboard() {
   return (
     <div className="page-container">
 
-      {/* JOB SEEKER NAVBAR */}
       <nav className="navbar">
         <Link to="/" className="logo">
           Job<span>Sphere</span>
@@ -101,6 +107,7 @@ function SeekerDashboard() {
           <Link to="/">Home</Link>
           <Link to="/jobs">Find Jobs</Link>
           <Link to="/dashboard/seeker">Dashboard</Link>
+          <Link to="/resume-analyzer">Resume Analyzer</Link>
           <a href="#my-applications">My Applications</a>
           <a href="#saved-jobs">Saved Jobs</a>
         </div>
@@ -117,7 +124,6 @@ function SeekerDashboard() {
         </div>
       </nav>
 
-      {/* PAGE HEADER */}
       <section className="page-header">
         <p className="tagline">JOB SEEKER AREA</p>
         <h1>My <span>Dashboard</span></h1>
@@ -126,7 +132,6 @@ function SeekerDashboard() {
 
       <main className="dashboard-container">
 
-        {/* WELCOME SECTION */}
         <div className="welcome-card">
           <div className="profile-icon">
             <User size={32} />
@@ -144,7 +149,27 @@ function SeekerDashboard() {
           </Link>
         </div>
 
-        {/* DASHBOARD STATS */}
+        {/* RESUME ANALYZER SHORTCUT */}
+        <section className="dashboard-section">
+          <div className="welcome-card">
+            <div className="profile-icon">
+              <Sparkles size={30} />
+            </div>
+
+            <div>
+              <h2>Improve Your Resume with AI</h2>
+              <p>
+                Upload your resume, check your resume score,
+                discover missing sections and get AI-powered feedback.
+              </p>
+            </div>
+
+            <Link to="/resume-analyzer" className="primary-btn">
+              Analyze Resume <ArrowRight size={17} />
+            </Link>
+          </div>
+        </section>
+
         <div className="dashboard-stats">
           <div className="dashboard-stat">
             <FileText size={25} />
@@ -165,7 +190,6 @@ function SeekerDashboard() {
           </div>
         </div>
 
-        {/* MY APPLICATIONS */}
         <section
           className="dashboard-section"
           id="my-applications"
@@ -238,7 +262,6 @@ function SeekerDashboard() {
           )}
         </section>
 
-        {/* SAVED JOBS */}
         <section
           className="dashboard-section"
           id="saved-jobs"
@@ -258,7 +281,6 @@ function SeekerDashboard() {
 
       </main>
 
-      {/* FOOTER */}
       <footer>
         <h2>Job<span>Sphere</span></h2>
         <p>Connecting talent with opportunity.</p>
