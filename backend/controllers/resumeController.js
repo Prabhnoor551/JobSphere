@@ -5,6 +5,25 @@ import Resume from "../models/Resume.js";
 
 const MAX_TEXT_LENGTH = 25000;
 const GEMINI_MODEL = "gemini-3.8-flash";
+const GEMINI_TIMEOUT = 10000;
+
+// ==========================================
+// TIMEOUT HELPER
+// ==========================================
+
+const withTimeout = (promise, milliseconds) => {
+  let timer;
+
+  const timeoutPromise = new Promise((resolve, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error("Gemini AI request timed out"));
+    }, milliseconds);
+  });
+
+  return Promise.race([promise, timeoutPromise]).finally(() => {
+    clearTimeout(timer);
+  });
+};
 
 // ==========================================
 // EXTRACT TEXT FROM PDF
@@ -55,10 +74,7 @@ const detectSkills = (text) => {
   const normalizedText = text.toLowerCase();
 
   return skillList.filter((skill) => {
-    const escaped = skill.replace(
-      /[.*+?^${}()|[\]\\]/g,
-      "\\$&"
-    );
+    const escaped = skill.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
     const pattern = new RegExp(
       `(^|[^a-z0-9])${escaped.toLowerCase()}($|[^a-z0-9])`,
@@ -137,7 +153,7 @@ const parseAIResponse = (responseText) => {
 };
 
 // ==========================================
-// GEMINI AI FEEDBACK WITH RETRIES
+// GEMINI AI FEEDBACK - SINGLE ATTEMPT
 // ==========================================
 
 const generateAIFeedback = async (resumeText, basicAnalysis) => {
@@ -177,43 +193,21 @@ Do not invent qualifications, experience or skills.
 Keep suggestions relevant to the actual resume.
 `;
 
-  // Maximum 3 attempts
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    try {
-      console.log(`Gemini attempt ${attempt}/3`);
+  console.log("Starting Gemini AI analysis...");
 
-      const response = await ai.models.generateContent({
-        model: GEMINI_MODEL,
-        contents: prompt,
-        config: {
-          responseMimeType: "application/json",
-          temperature: 0.3
-        }
-      });
-
-      return parseAIResponse(response.text);
-
-    } catch (error) {
-      const errorMessage = error.message || "";
-      const retryable =
-        /503|429|500|UNAVAILABLE|RESOURCE_EXHAUSTED|INTERNAL/i.test(
-          errorMessage
-        );
-
-      console.error(`Gemini attempt ${attempt} failed:`, errorMessage);
-
-      if (!retryable || attempt === 3) {
-        throw error;
+  const response = await withTimeout(
+    ai.models.generateContent({
+      model: GEMINI_MODEL,
+      contents: prompt,
+      config: {
+        responseMimeType: "application/json",
+        temperature: 0.3
       }
+    }),
+    GEMINI_TIMEOUT
+  );
 
-      const delay = attempt * 2000;
-      console.log(`Retrying Gemini in ${delay / 1000} seconds...`);
-
-      await new Promise((resolve) => setTimeout(resolve, delay));
-    }
-  }
-
-  throw new Error("Gemini analysis failed after retries");
+  return parseAIResponse(response.text);
 };
 
 // ==========================================
@@ -234,6 +228,7 @@ export const uploadResume = async (req, res) => {
       });
     }
 
+    // Extract PDF text
     const extractedText = await extractPDFText(req.file.buffer);
 
     if (!extractedText || extractedText.trim().length < 30) {
@@ -242,8 +237,32 @@ export const uploadResume = async (req, res) => {
       });
     }
 
+    // Generate basic analysis
     const basicAnalysis = analyzeResumeBasic(extractedText);
 
+    // Save resume and basic analysis BEFORE calling Gemini
+    let resume = await Resume.findOneAndUpdate(
+      { user: req.user.id },
+      {
+        user: req.user.id,
+        fileName: req.file.originalname,
+        contentType: "application/pdf",
+        fileData: req.file.buffer,
+        extractedText,
+        basicAnalysis,
+        aiFeedback: {}
+      },
+      {
+        returnDocument: "after",
+        upsert: true,
+        runValidators: true,
+        setDefaultsOnInsert: true
+      }
+    );
+
+    console.log("Basic resume analysis saved successfully.");
+
+    // Try Gemini once. Basic analysis remains available if it fails.
     let aiFeedback = {};
     let aiAnalysisAvailable = false;
 
@@ -253,41 +272,31 @@ export const uploadResume = async (req, res) => {
         basicAnalysis
       );
 
+      // Save AI feedback separately
+      resume = await Resume.findOneAndUpdate(
+        { user: req.user.id },
+        { aiFeedback },
+        { returnDocument: "after" }
+      );
+
       aiAnalysisAvailable = true;
 
-    } catch (aiError) {
-      console.error("Gemini Analysis Error:", aiError.message);
-    }
+      console.log("Gemini AI analysis completed successfully.");
 
-    const resume = await Resume.findOneAndUpdate(
-      { user: req.user.id },
-      {
-        user: req.user.id,
-        fileName: req.file.originalname,
-        contentType: "application/pdf",
-        fileData: req.file.buffer,
-        extractedText,
-        basicAnalysis,
-        aiFeedback
-      },
-      {
-        new: true,
-        upsert: true,
-        runValidators: true,
-        setDefaultsOnInsert: true
-      }
-    );
+    } catch (aiError) {
+      console.error("Gemini AI unavailable:", aiError.message);
+    }
 
     return res.status(200).json({
       message: aiAnalysisAvailable
         ? "Resume uploaded and AI analysis completed successfully!"
-        : "Basic analysis completed. Gemini AI feedback is temporarily unavailable.",
+        : "Resume uploaded. Basic analysis completed. AI feedback is temporarily unavailable.",
 
       resume: {
         id: resume._id,
         fileName: resume.fileName,
         basicAnalysis: resume.basicAnalysis,
-        aiFeedback: resume.aiFeedback,
+        aiFeedback: resume.aiFeedback || {},
         aiAnalysisAvailable,
         createdAt: resume.createdAt
       }
@@ -318,8 +327,15 @@ export const getMyResume = async (req, res) => {
       });
     }
 
+    const resumeData = resume.toObject();
+
+    // Also provide this flag when fetching an older resume
+    resumeData.aiAnalysisAvailable = Boolean(
+      resumeData.aiFeedback?.overallFeedback
+    );
+
     return res.status(200).json({
-      resume
+      resume: resumeData
     });
 
   } catch (error) {
