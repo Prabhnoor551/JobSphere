@@ -1,3 +1,4 @@
+
 import express from "express";
 import multer from "multer";
 
@@ -7,6 +8,10 @@ import {
   uploadResume,
   getMyResume
 } from "../controllers/resumeController.js";
+
+import {
+  matchResumeWithJob
+} from "../controllers/resumeMatchController.js";
 
 const router = express.Router();
 
@@ -27,7 +32,7 @@ const upload = multer({
   }
 });
 
-// Check that the user is a job seeker
+// Only job seekers can use the Resume Analyzer
 const seekerOnly = (req, res, next) => {
   if (req.user?.role !== "seeker") {
     return res.status(403).json({
@@ -75,6 +80,14 @@ router.get(
   authMiddleware,
   seekerOnly,
   getMyResume
+);
+
+// Match saved resume with a job description
+router.post(
+  "/match",
+  authMiddleware,
+  seekerOnly,
+  matchResumeWithJob
 );
 
 export default router;

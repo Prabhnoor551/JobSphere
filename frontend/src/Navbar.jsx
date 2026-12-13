@@ -1,7 +1,8 @@
 
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { NavLink, Link, useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
+import "./Navbar.css";
 
 function Navbar() {
   const navigate = useNavigate();
@@ -21,6 +22,9 @@ function Navbar() {
     navigate("/login");
   };
 
+  const getNavClass = ({ isActive }) =>
+    isActive ? "nav-link active" : "nav-link";
+
   return (
     <nav className="navbar">
       <Link to="/" className="logo">
@@ -28,19 +32,37 @@ function Navbar() {
       </Link>
 
       <div className="nav-links">
-        <Link to="/">Home</Link>
-        <Link to="/jobs">Find Jobs</Link>
-        <a href="/#categories">Categories</a>
-        <a href="/#about">About</a>
+        <NavLink to="/" end className={getNavClass}>
+          Home
+        </NavLink>
+
+        <NavLink to="/jobs" className={getNavClass}>
+          Find Jobs
+        </NavLink>
+
+        <a href="/#categories" className="nav-link">
+          Categories
+        </a>
+
+        <a href="/#about" className="nav-link">
+          About
+        </a>
 
         {user?.role === "seeker" && (
-          <Link to="/dashboard/seeker">My Dashboard</Link>
+          <NavLink to="/dashboard/seeker" className={getNavClass}>
+            My Dashboard
+          </NavLink>
         )}
 
         {user?.role === "recruiter" && (
           <>
-            <Link to="/dashboard/recruiter">Dashboard</Link>
-            <Link to="/post-job">Post a Job</Link>
+            <NavLink to="/dashboard/recruiter" className={getNavClass}>
+              Dashboard
+            </NavLink>
+
+            <NavLink to="/post-job" className={getNavClass}>
+              Post a Job
+            </NavLink>
           </>
         )}
       </div>

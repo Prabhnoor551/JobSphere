@@ -983,6 +983,167 @@ footer p {
   }
 }
 
+
+/* APPLICATION TRACKER */
+
+.tracker-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.tracker-heading h2 {
+  margin-bottom: 6px;
+}
+
+.tracker-heading p,
+.tracker-subtitle {
+  color: #777;
+  font-size: 14px;
+}
+
+.tracker-refresh-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border: 1px solid #6554d9;
+  border-radius: 8px;
+  background: white;
+  color: #6554d9;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.tracker-refresh-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.tracker-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 15px;
+}
+
+.tracker-subtitle {
+  margin: -8px 0 20px;
+}
+
+.tracker-application-card {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.tracker-application-info {
+  flex: 1;
+  min-width: 180px;
+}
+
+.tracker-application-info .application-date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  color: #777;
+  font-size: 13px;
+}
+
+.tracker-status-area {
+  min-width: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 15px;
+}
+
+.application-progress {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 280px;
+}
+
+.progress-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 55px;
+}
+
+.progress-step span {
+  width: 25px;
+  height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #e5e7eb;
+  color: #777;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.progress-step span.active {
+  background: #6554d9;
+  color: white;
+}
+
+.progress-step small {
+  color: #777;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.progress-line {
+  flex: 1;
+  height: 3px;
+  min-width: 15px;
+  margin-top: -17px;
+  background: #e5e7eb;
+}
+
+.progress-line.active {
+  background: #6554d9;
+}
+
+.tracker-rejected-message {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #dc3545;
+  font-size: 13px;
+}
+
+@media (max-width: 650px) {
+  .tracker-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .tracker-application-card {
+    align-items: flex-start;
+  }
+
+  .tracker-status-area {
+    width: 100%;
+    min-width: 0;
+    align-items: flex-start;
+  }
+
+  .application-progress {
+    max-width: 100%;
+  }
+
+  .tracker-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* ==============================
    RECRUITER DASHBOARD AND POST JOB PAGE
 ================================ */
@@ -1197,5 +1358,509 @@ footer p {
 
   .job-list .job-card {
     flex-wrap: wrap;
+  }
+}
+
+
+/* =========================================
+   JOBSPHERE - MODERN PURPLE UI UPGRADE
+   Add this section at the END of App.css
+========================================= */
+
+:root {
+  --primary: #7160df;
+  --primary-dark: #5d4bc8;
+  --secondary: #a36be8;
+  --accent: #c084fc;
+  --text-dark: #292441;
+  --text-muted: #77738c;
+  --background: #f8f7ff;
+  --surface: #ffffff;
+  --border: #ebe7fa;
+  --soft-purple: #f1edff;
+  --shadow: 0 8px 25px rgba(83, 65, 160, 0.07);
+  --shadow-hover: 0 14px 32px rgba(83, 65, 160, 0.13);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text-dark);
+}
+
+.app,
+.page-container {
+  background: var(--background);
+  color: var(--text-dark);
+}
+
+/* HERO SECTION */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 12% 20%, rgba(193, 167, 255, 0.3), transparent 30%),
+    radial-gradient(circle at 90% 75%, rgba(224, 190, 255, 0.4), transparent 28%),
+    linear-gradient(135deg, #f1edff 0%, #faf7ff 50%, #eeeaff 100%);
+}
+
+.hero::before,
+.hero::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hero::before {
+  width: 180px;
+  height: 180px;
+  top: 35px;
+  right: 8%;
+  background: rgba(164, 139, 255, 0.08);
+}
+
+.hero::after {
+  width: 110px;
+  height: 110px;
+  bottom: 30px;
+  left: 8%;
+  background: rgba(191, 145, 255, 0.1);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+.tagline,
+.section-heading > p {
+  color: var(--primary);
+}
+
+.hero h1,
+.page-header h1 {
+  color: var(--text-dark);
+}
+
+.hero h1 span,
+.page-header h1 span {
+  background: linear-gradient(135deg, #705de0, #ad65e8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-description {
+  color: var(--text-muted);
+}
+
+/* SEARCH BOX */
+
+.search-box {
+  border: 1px solid rgba(113, 96, 223, 0.12);
+  border-radius: 16px;
+  box-shadow: 0 12px 35px rgba(83, 65, 160, 0.1);
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.search-box:focus-within {
+  box-shadow: 0 12px 35px rgba(113, 96, 223, 0.17);
+  transform: translateY(-2px);
+}
+
+.search-field input:focus {
+  outline: none;
+}
+
+.search-btn,
+.primary-btn {
+  background: linear-gradient(135deg, #7160df, #9a63df);
+  border-radius: 10px;
+  box-shadow: 0 5px 14px rgba(113, 96, 223, 0.18);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.search-btn:hover,
+.primary-btn:hover {
+  background: linear-gradient(135deg, #5e4dcc, #8550cf);
+  box-shadow: 0 9px 20px rgba(113, 96, 223, 0.27);
+  transform: translateY(-2px);
+}
+
+/* STATS SECTION */
+
+.stats {
+  background: #ffffff;
+  border-bottom: 1px solid var(--border);
+}
+
+.stats svg {
+  color: var(--primary);
+}
+
+.stats h2 {
+  color: var(--text-dark);
+}
+
+.stats div {
+  transition: transform 0.25s ease;
+}
+
+.stats div:hover {
+  transform: translateY(-5px);
+}
+
+/* SECTION HEADINGS */
+
+.section-heading h2,
+.dashboard-section > h2 {
+  color: var(--text-dark);
+}
+
+.section-heading {
+  position: relative;
+}
+
+/* CATEGORY CARDS */
+
+.category-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 3px 12px rgba(83, 65, 160, 0.025);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.category-card > svg {
+  transition: transform 0.25s ease;
+}
+
+.category-card h3 {
+  color: var(--text-dark);
+}
+
+.category-card:hover {
+  border-color: #b9aafa;
+  background: linear-gradient(135deg, #ffffff, #f8f5ff);
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-6px);
+}
+
+.category-card:hover > svg {
+  transform: scale(1.12) rotate(-5deg);
+}
+
+/* JOB CARDS */
+
+.job-card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 3px 12px rgba(83, 65, 160, 0.025);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.job-card:hover {
+  border-color: #b9aafa;
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-6px);
+}
+
+.job-icon,
+.profile-icon {
+  background: linear-gradient(135deg, #eeeaff, #f6eaff);
+  color: var(--primary);
+  border-radius: 13px;
+}
+
+.job-bottom {
+  border-color: var(--border);
+}
+
+.job-bottom a,
+.back-link {
+  color: var(--primary);
+}
+
+.job-bottom a:hover,
+.back-link:hover {
+  color: var(--primary-dark);
+}
+
+/* PAGE HEADER */
+
+.page-header {
+  background:
+    radial-gradient(circle at 85% 20%, rgba(189, 159, 255, 0.2), transparent 30%),
+    linear-gradient(135deg, #f0edff, #faf7ff);
+}
+
+.page-header h1 {
+  color: var(--text-dark);
+}
+
+/* DASHBOARD CONTAINER */
+
+.dashboard-container,
+.post-job-container {
+  max-width: 1200px;
+}
+
+/* WELCOME CARD */
+
+.welcome-card {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  background: linear-gradient(120deg, #ffffff, #fbf9ff);
+  transition: box-shadow 0.25s ease;
+}
+
+.welcome-card:hover {
+  box-shadow: var(--shadow-hover);
+}
+
+.welcome-card h2 {
+  color: var(--text-dark);
+}
+
+/* DASHBOARD STATS */
+
+.dashboard-stat {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.dashboard-stat::after {
+  content: "";
+  position: absolute;
+  width: 85px;
+  height: 85px;
+  right: -25px;
+  top: -25px;
+  border-radius: 50%;
+  background: rgba(151, 125, 255, 0.08);
+}
+
+.dashboard-stat:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-hover);
+}
+
+.dashboard-stat svg {
+  color: var(--primary);
+}
+
+.dashboard-stat h2 {
+  color: var(--text-dark);
+}
+
+/* APPLICATION CARDS */
+
+.application-card,
+.tracker-application-card {
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  box-shadow: 0 3px 12px rgba(83, 65, 160, 0.025);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.application-card:hover,
+.tracker-application-card:hover {
+  border-color: #c9bdfa;
+  box-shadow: var(--shadow);
+  transform: translateY(-3px);
+}
+
+.application-info h3,
+.tracker-application-info h3 {
+  color: var(--text-dark);
+}
+
+/* STATUS BADGES */
+
+.status-pending {
+  background: #fff2d9;
+  color: #a65c08;
+}
+
+.status-shortlisted {
+  background: #eeeaff;
+  color: #6652ce;
+}
+
+.status-selected {
+  background: #dcfce9;
+  color: #15803d;
+}
+
+.status-rejected {
+  background: #ffe7eb;
+  color: #c42d4c;
+}
+
+/* SAVED JOBS */
+
+.saved-job {
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.saved-job:hover {
+  transform: translateX(4px);
+  box-shadow: var(--shadow);
+}
+
+.saved-job > svg,
+.saved-job a {
+  color: var(--primary);
+}
+
+/* JOB DETAILS */
+
+.job-details-container {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+.job-details-container h1,
+.job-details-container h3 {
+  color: var(--text-dark);
+}
+
+.job-details-container button {
+  background: linear-gradient(135deg, #7160df, #9a63df);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.job-details-container button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(113, 96, 223, 0.22);
+}
+
+/* RECRUITER FORMS */
+
+.job-form,
+.post-job-card {
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  box-shadow: var(--shadow);
+}
+
+.job-form input,
+.job-form select,
+.job-form textarea,
+.application-status-select {
+  border: 1px solid #e0dbee;
+  border-radius: 10px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.job-form input:focus,
+.job-form select:focus,
+.job-form textarea:focus,
+.application-status-select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(113, 96, 223, 0.12);
+}
+
+.post-job-heading {
+  border-color: var(--border);
+}
+
+.post-job-heading h2 {
+  color: var(--text-dark);
+}
+
+/* TRACKER */
+
+.tracker-refresh-btn {
+  color: var(--primary);
+  border-color: #cfc5fa;
+  border-radius: 10px;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.tracker-refresh-btn:hover {
+  background: var(--soft-purple);
+  transform: translateY(-2px);
+}
+
+.progress-step span.active {
+  background: var(--primary);
+}
+
+.progress-line.active {
+  background: var(--primary);
+}
+
+/* BUTTONS */
+
+.cancel-btn {
+  border-radius: 10px;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.cancel-btn:hover {
+  background: #f1edff;
+  transform: translateY(-1px);
+}
+
+.delete-btn {
+  border-radius: 10px;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.delete-btn:hover {
+  transform: translateY(-2px);
+}
+
+/* FOOTER */
+
+footer {
+  background: linear-gradient(135deg, #282044, #40316c);
+}
+
+footer h2 span {
+  color: #b8a5ff;
+}
+
+/* GENERAL INTERACTION */
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(113, 96, 223, 0.25);
+  outline-offset: 3px;
+}
+
+/* REDUCED MOTION ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

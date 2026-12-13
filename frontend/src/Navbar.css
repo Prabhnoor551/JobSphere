@@ -1,0 +1,201 @@
+
+/* ==============================
+   JOBSPHERE MODERN NAVBAR
+================================ */
+
+.navbar {
+  width: 100%;
+  min-height: 78px;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+
+  border-bottom: 1px solid #eeeaff;
+  box-shadow: 0 5px 22px rgba(70, 55, 140, 0.07);
+
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+/* LOGO */
+
+.navbar .logo {
+  flex-shrink: 0;
+  font-size: 28px;
+  font-weight: 850;
+  letter-spacing: -1px;
+  color: #292044;
+  text-decoration: none;
+}
+
+.navbar .logo span {
+  background: linear-gradient(135deg, #7665e8, #a15be8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* NAVIGATION LINKS */
+
+.navbar .nav-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 25px;
+}
+
+.navbar .nav-link {
+  position: relative;
+  padding: 10px 0;
+  color: #625d75;
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.25s ease;
+}
+
+.navbar .nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 3px;
+  width: 0;
+  height: 2px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #7160df, #ad68e8);
+  transition: width 0.25s ease;
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+  color: #705cda;
+}
+
+.navbar .nav-link:hover::after,
+.navbar .nav-link.active::after {
+  width: 100%;
+}
+
+/* LOGIN AND REGISTER */
+
+.navbar .nav-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.navbar .login-btn,
+.navbar .register-btn {
+  min-height: 42px;
+  padding: 10px 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.navbar .login-btn {
+  color: #705cda;
+  background: #ffffff;
+  border: 1px solid #dcd5ff;
+}
+
+.navbar .login-btn:hover {
+  background: #f5f2ff;
+  border-color: #9b8bed;
+  transform: translateY(-2px);
+}
+
+.navbar .register-btn {
+  color: #ffffff;
+  background: linear-gradient(135deg, #7160df, #9b60df);
+  border: 1px solid transparent;
+  box-shadow: 0 5px 13px rgba(113, 96, 223, 0.2);
+}
+
+.navbar .register-btn:hover {
+  background: linear-gradient(135deg, #6250d0, #8950d0);
+  box-shadow: 0 8px 18px rgba(113, 96, 223, 0.3);
+  transform: translateY(-2px);
+}
+
+/* KEYBOARD ACCESSIBILITY */
+
+.navbar a:focus-visible,
+.navbar button:focus-visible {
+  outline: 3px solid #b7a9ff;
+  outline-offset: 4px;
+}
+
+/* RESPONSIVE NAVBAR */
+
+@media (max-width: 1050px) {
+  .navbar {
+    padding: 16px 4%;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .navbar .nav-links {
+    gap: 18px;
+  }
+}
+
+@media (max-width: 700px) {
+  .navbar {
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .navbar .logo {
+    width: 100%;
+    text-align: center;
+  }
+
+  .navbar .nav-links {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px 20px;
+  }
+
+  .navbar .nav-buttons {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 400px) {
+  .navbar .nav-links {
+    gap: 8px 14px;
+  }
+
+  .navbar .nav-link {
+    font-size: 13px;
+  }
+
+  .navbar .login-btn,
+  .navbar .register-btn {
+    padding: 9px 15px;
+  }
+}

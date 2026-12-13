@@ -707,3 +707,566 @@
     padding: 28px 12px;
   }
 }
+
+/* =====================================
+   ATS READINESS ESTIMATE
+===================================== */
+
+.ra-ats-card {
+  margin-top: 24px;
+}
+
+.ra-ats-overview {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 22px 0;
+  padding: 22px;
+  background: #f7f5ff;
+  border-radius: 14px;
+}
+
+.ra-ats-score {
+  min-width: 105px;
+  height: 105px;
+  border: 7px solid #dcd6ff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  color: #6554d9;
+}
+
+.ra-ats-score strong {
+  font-size: 30px;
+  line-height: 1;
+}
+
+.ra-ats-score span {
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.ra-ats-description h4,
+.ra-match-score-text h4 {
+  margin: 0 0 8px;
+  color: #29243f;
+  font-size: 17px;
+}
+
+.ra-ats-description p,
+.ra-match-score-text p {
+  margin: 0;
+  color: #716d80;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.ra-ats-breakdown {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 28px;
+  margin-top: 20px;
+}
+
+.ra-ats-row-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  color: #514d60;
+  font-size: 13px;
+}
+
+.ra-ats-row-info strong {
+  color: #6554d9;
+}
+
+.ra-ats-track {
+  height: 8px;
+  background: #eeeafc;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.ra-ats-track div {
+  height: 100%;
+  background: #6554d9;
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+/* =====================================
+   JOB DESCRIPTION MATCHING
+===================================== */
+
+.ra-match-card {
+  margin-top: 24px;
+}
+
+.ra-match-intro {
+  color: #716d80;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 12px 0 20px;
+}
+
+.ra-jd-label {
+  display: block;
+  color: #39334f;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+
+.ra-jd-textarea {
+  display: block;
+  width: 100%;
+  min-height: 160px;
+  resize: vertical;
+  padding: 15px;
+  border: 1px solid #ded9ef;
+  border-radius: 11px;
+  outline: none;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #39334f;
+  background: #fff;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.ra-jd-textarea:focus {
+  border-color: #6554d9;
+  box-shadow: 0 0 0 3px rgba(101, 84, 217, 0.1);
+}
+
+.ra-jd-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  color: #898497;
+  font-size: 12px;
+}
+
+.ra-match-btn {
+  margin-top: 18px;
+}
+
+.ra-match-results {
+  margin-top: 28px;
+  padding-top: 25px;
+  border-top: 1px solid #eeeaf5;
+}
+
+.ra-match-score-panel {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 22px;
+  border-radius: 14px;
+  background: #f7f5ff;
+}
+
+.ra-match-score-circle {
+  min-width: 105px;
+  height: 105px;
+  border: 7px solid #dcd6ff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  color: #6554d9;
+}
+
+.ra-match-score-circle strong {
+  font-size: 27px;
+  line-height: 1;
+}
+
+.ra-match-score-circle span {
+  margin-top: 5px;
+  font-size: 12px;
+}
+
+.ra-match-skill-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.ra-match-skill-box {
+  padding: 18px;
+  border: 1px solid #eeeaf5;
+  border-radius: 12px;
+  min-width: 0;
+}
+
+.ra-match-skill-box h4,
+.ra-match-suggestions h4 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 16px;
+  color: #39334f;
+  font-size: 15px;
+}
+
+.ra-matched-box h4 {
+  color: #23845a;
+}
+
+.ra-missing-box h4 {
+  color: #c16a37;
+}
+
+.ra-match-skill-box .ra-skills-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.ra-match-suggestions {
+  margin-top: 22px;
+  padding: 20px;
+  border-radius: 12px;
+  background: #faf9ff;
+}
+
+.ra-match-suggestions h4 {
+  color: #6554d9;
+}
+
+.ra-match-suggestions ul {
+  margin: 0;
+  padding-left: 21px;
+  color: #625d72;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.ra-match-note {
+  margin-top: 18px;
+  color: #898497;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* =====================================
+   RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 650px) {
+  .ra-ats-overview,
+  .ra-match-score-panel {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ra-ats-breakdown,
+  .ra-match-skill-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ra-jd-footer {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+/* =====================================
+   ATS READINESS ESTIMATE
+===================================== */
+
+.ra-ats-card {
+  margin-top: 25px;
+}
+
+.ra-ats-overview {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  margin: 25px 0;
+  flex-wrap: wrap;
+}
+
+.ra-ats-score {
+  min-width: 130px;
+  text-align: center;
+  padding: 22px;
+  border-radius: 16px;
+  background: #f2efff;
+  color: #6554d9;
+}
+
+.ra-ats-score strong {
+  display: block;
+  font-size: 36px;
+  font-weight: 800;
+}
+
+.ra-ats-score small {
+  font-size: 15px;
+}
+
+.ra-ats-score span {
+  display: block;
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+.ra-ats-description {
+  flex: 1;
+  color: #666;
+  line-height: 1.7;
+}
+
+.ra-ats-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ra-ats-row-info {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: #444;
+}
+
+.ra-ats-track {
+  height: 9px;
+  background: #eeeafc;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.ra-ats-track div {
+  height: 100%;
+  background: #6554d9;
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+/* =====================================
+   JOB DESCRIPTION MATCHING
+===================================== */
+
+.ra-match-card {
+  margin-top: 25px;
+}
+
+.ra-match-intro {
+  color: #666;
+  line-height: 1.6;
+  margin: 12px 0 22px;
+}
+
+.ra-jd-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.ra-jd-textarea {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #ddd8f5;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+  box-sizing: border-box;
+  transition: border 0.2s;
+}
+
+.ra-jd-textarea:focus {
+  border-color: #6554d9;
+}
+
+.ra-jd-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.ra-jd-footer span {
+  font-size: 12px;
+  color: #888;
+}
+
+.ra-match-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 9px;
+  background: #6554d9;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.ra-match-btn:hover:not(:disabled) {
+  background: #5140c2;
+}
+
+.ra-match-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* =====================================
+   MATCH RESULTS
+===================================== */
+
+.ra-match-results {
+  margin-top: 30px;
+  padding-top: 25px;
+  border-top: 1px solid #eee;
+}
+
+.ra-match-score-panel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 22px;
+  border-radius: 14px;
+  background: #f7f5ff;
+}
+
+.ra-match-score-panel h3 {
+  font-size: 38px;
+  color: #6554d9;
+  margin: 8px 0;
+}
+
+.ra-match-score-panel p {
+  color: #666;
+  font-size: 13px;
+  line-height: 1.6;
+  max-width: 420px;
+}
+
+.ra-match-score-circle {
+  width: 105px;
+  height: 105px;
+  min-width: 105px;
+  border: 7px solid #6554d9;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #6554d9;
+}
+
+.ra-match-score-circle strong {
+  font-size: 23px;
+}
+
+.ra-match-score-circle span {
+  font-size: 11px;
+}
+
+.ra-match-skill-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.ra-match-skill-box {
+  padding: 18px;
+  border-radius: 12px;
+  background: #fafafa;
+  border: 1px solid #eee;
+  min-width: 0;
+}
+
+.ra-match-skill-box h4,
+.ra-match-suggestions h4 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 16px;
+  color: #333;
+}
+
+.ra-matched-box h4 {
+  color: #218653;
+}
+
+.ra-missing-box h4 {
+  color: #d16b43;
+}
+
+.ra-match-suggestions {
+  margin-top: 22px;
+  padding: 20px;
+  border-radius: 12px;
+  background: #f8f7ff;
+}
+
+.ra-match-suggestions ul {
+  padding-left: 22px;
+  margin-bottom: 0;
+}
+
+.ra-match-suggestions li {
+  color: #555;
+  line-height: 1.7;
+  margin-bottom: 8px;
+}
+
+.ra-match-note {
+  margin-top: 18px;
+  color: #888;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* =====================================
+   MOBILE RESPONSIVENESS
+===================================== */
+
+@media (max-width: 650px) {
+  .ra-ats-overview {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ra-match-skill-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ra-match-score-panel {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ra-jd-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .ra-match-btn {
+    width: 100%;
+  }
+}

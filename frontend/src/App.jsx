@@ -23,6 +23,7 @@ import RecruiterDashboard from "./RecruiterDashboard.jsx";
 import PostJob from "./PostJob.jsx";
 import Navbar from "./Navbar.jsx";
 import ResumeAnalyzer from "./ResumeAnalyzer.jsx";
+import CareerAssistant from "./CareerAssistant.jsx";
 
 import "./App.css";
 
@@ -236,6 +237,11 @@ function Home() {
 function App() {
   return (
     <BrowserRouter>
+
+      {/* AI CAREER ASSISTANT */}
+      {/* Available only to logged-in seekers and recruiters */}
+
+      <CareerAssistant />
 
       <Routes>
 

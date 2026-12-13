@@ -15,7 +15,9 @@ import {
   BriefcaseBusiness,
   GraduationCap,
   Code,
-  RefreshCw
+  RefreshCw,
+  Search,
+  TrendingUp
 } from "lucide-react";
 import "./ResumeAnalyzer.css";
 
@@ -31,6 +33,12 @@ function ResumeAnalyzer() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [dragActive, setDragActive] = useState(false);
+
+  // Job Description Matching states
+  const [jobDescription, setJobDescription] = useState("");
+  const [matching, setMatching] = useState(false);
+  const [matchError, setMatchError] = useState("");
+  const [matchResult, setMatchResult] = useState(null);
 
   const token = localStorage.getItem("token");
 
@@ -143,6 +151,8 @@ function ResumeAnalyzer() {
     setError("");
     setSuccess("");
     setResult(null);
+    setMatchResult(null);
+    setMatchError("");
 
     try {
       const formData = new FormData();
@@ -183,6 +193,71 @@ function ResumeAnalyzer() {
   };
 
   // =====================================
+  // JOB DESCRIPTION MATCHING
+  // =====================================
+
+  const handleJobMatch = async () => {
+    if (!result) {
+      setMatchError("Please upload your resume first.");
+      return;
+    }
+
+    if (jobDescription.trim().length < 30) {
+      setMatchError("Please enter a job description of at least 30 characters.");
+      return;
+    }
+
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
+    setMatching(true);
+    setMatchError("");
+    setMatchResult(null);
+
+    try {
+      const response = await fetch(`${API_URL}/api/resume/match`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          jobDescription
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Job matching failed.");
+      }
+
+      if (!data.result) {
+        throw new Error("Matching result was not received from server.");
+      }
+
+      setMatchResult(data.result);
+
+      // Update ATS readiness in current resume result
+      setResult((previous) => ({
+        ...previous,
+        basicAnalysis: {
+          ...previous.basicAnalysis,
+          atsReadiness: data.result.atsReadiness
+        }
+      }));
+
+    } catch (err) {
+      console.error("Job Match Error:", err);
+      setMatchError(err.message || "Unable to match the job description.");
+    } finally {
+      setMatching(false);
+    }
+  };
+
+  // =====================================
   // LOGOUT
   // =====================================
 
@@ -200,6 +275,10 @@ function ResumeAnalyzer() {
     return name.charAt(0).toUpperCase() + name.slice(1);
   };
 
+  // =====================================
+  // LOADING SCREEN
+  // =====================================
+
   if (fetching) {
     return (
       <div className="ra-loading-page">
@@ -212,6 +291,16 @@ function ResumeAnalyzer() {
   const basic = result?.basicAnalysis || {};
   const ai = result?.aiFeedback || {};
   const sections = basic.sections || {};
+
+  const ats = basic.atsReadiness || matchResult?.atsReadiness;
+
+  const atsBreakdown = [
+    ["Resume Sections", ats?.breakdown?.sections, 25],
+    ["Skills", ats?.breakdown?.skills, 25],
+    ["Word Count", ats?.breakdown?.wordCount, 15],
+    ["Contact Details", ats?.breakdown?.contactDetails, 15],
+    ["Readable Text", ats?.breakdown?.readableText, 20]
+  ];
 
   return (
     <div className="ra-page">
@@ -410,6 +499,223 @@ function ResumeAnalyzer() {
                   {Object.keys(sections).length}
                 </strong>
               </div>
+            </div>
+
+            {/* ATS READINESS ESTIMATE */}
+            <div className="ra-result-card ra-ats-card">
+              <div className="ra-section-heading">
+                <TrendingUp size={22} />
+                <h3>ATS Readiness Estimate</h3>
+              </div>
+
+              {ats ? (
+                <>
+                  <div className="ra-ats-overview">
+                    <div className="ra-ats-score">
+                      <strong>
+                        {ats.score ?? 0}
+                        <small>/100</small>
+                      </strong>
+                      <span>ATS Readiness</span>
+                    </div>
+
+                    <p className="ra-ats-description">
+                      This estimate evaluates your resume structure,
+                      skills, word count, contact details and readable text.
+                    </p>
+                  </div>
+
+                  <div className="ra-ats-breakdown">
+                    {atsBreakdown.map(([label, value, maximum]) => (
+                      <div className="ra-ats-row" key={label}>
+                        <div className="ra-ats-row-info">
+                          <span>{label}</span>
+                          <strong>
+                            {value ?? 0}/{maximum}
+                          </strong>
+                        </div>
+
+                        <div className="ra-ats-track">
+                          <div
+                            style={{
+                              width: `${Math.min(
+                                ((Number(value) || 0) / maximum) * 100,
+                                100
+                              )}%`
+                            }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <p className="ra-empty">
+                  Your ATS readiness estimate will appear after you
+                  analyze your resume against a job description.
+                </p>
+              )}
+            </div>
+
+            {/* JOB DESCRIPTION MATCHING */}
+            <div className="ra-result-card ra-match-card">
+              <div className="ra-section-heading">
+                <Search size={22} />
+                <h3>Job Description Matching</h3>
+              </div>
+
+              <p className="ra-match-intro">
+                Paste a job description below to check how well your
+                resume matches the job requirements.
+              </p>
+
+              <label className="ra-jd-label" htmlFor="job-description">
+                Job Description
+              </label>
+
+              <textarea
+                id="job-description"
+                className="ra-jd-textarea"
+                placeholder="Paste the complete job description here..."
+                value={jobDescription}
+                onChange={(e) => setJobDescription(e.target.value)}
+                rows={7}
+                maxLength={10000}
+              />
+
+              <div className="ra-jd-footer">
+                <span>{jobDescription.length}/10000 characters</span>
+
+                <button
+                  className="ra-match-btn"
+                  onClick={handleJobMatch}
+                  disabled={matching || jobDescription.trim().length < 30}
+                  type="button"
+                >
+                  {matching ? (
+                    <>
+                      <LoaderCircle className="ra-spinner" size={18} />
+                      Matching...
+                    </>
+                  ) : (
+                    <>
+                      <Search size={18} />
+                      Analyze Job Match
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {matchError && (
+                <div className="ra-message ra-error">
+                  <AlertCircle size={19} />
+                  {matchError}
+                </div>
+              )}
+
+              {/* MATCH RESULTS */}
+              {matchResult && (
+                <div className="ra-match-results">
+
+                  <div className="ra-match-score-panel">
+                    <div>
+                      <span className="ra-eyebrow">JOB MATCH SCORE</span>
+                      <h3>
+                        {matchResult.matchScore ?? 0}%
+                      </h3>
+                      <p>
+                        Your resume matches this percentage of the
+                        supported skills identified in the job description.
+                      </p>
+                    </div>
+
+                    <div className="ra-match-score-circle">
+                      <strong>
+                        {matchResult.matchScore ?? 0}%
+                      </strong>
+                      <span>Match</span>
+                    </div>
+                  </div>
+
+                  <div className="ra-match-skill-grid">
+
+                    {/* MATCHED SKILLS */}
+                    <div className="ra-match-skill-box ra-matched-box">
+                      <h4>
+                        <CheckCircle size={19} />
+                        Matched Skills (
+                        {matchResult.matchedSkills?.length ?? 0})
+                      </h4>
+
+                      {matchResult.matchedSkills?.length > 0 ? (
+                        <div className="ra-skills-list">
+                          {matchResult.matchedSkills.map((skill, index) => (
+                            <span className="ra-skill" key={index}>
+                              {skill}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="ra-empty">
+                          No matching skills found.
+                        </p>
+                      )}
+                    </div>
+
+                    {/* MISSING SKILLS */}
+                    <div className="ra-match-skill-box ra-missing-box">
+                      <h4>
+                        <AlertCircle size={19} />
+                        Missing Skills (
+                        {matchResult.missingSkills?.length ?? 0})
+                      </h4>
+
+                      {matchResult.missingSkills?.length > 0 ? (
+                        <div className="ra-skills-list">
+                          {matchResult.missingSkills.map((skill, index) => (
+                            <span className="ra-skill" key={index}>
+                              {skill}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="ra-empty">
+                          No missing supported skills found.
+                        </p>
+                      )}
+                    </div>
+
+                  </div>
+
+                  {/* SUGGESTIONS */}
+                  <div className="ra-match-suggestions">
+                    <h4>
+                      <Target size={19} />
+                      Suggestions to Improve Your Match
+                    </h4>
+
+                    {matchResult.suggestions?.length > 0 ? (
+                      <ul>
+                        {matchResult.suggestions.map((suggestion, index) => (
+                          <li key={index}>{suggestion}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="ra-empty">
+                        Your resume already covers the detected
+                        requirements. Keep it updated!
+                      </p>
+                    )}
+                  </div>
+
+                  <p className="ra-match-note">
+                    Note: This score is based on supported skills
+                    identified in the job description. It is an estimate
+                    and does not guarantee selection by an employer.
+                  </p>
+
+                </div>
+              )}
             </div>
 
             {/* DETECTED SKILLS */}

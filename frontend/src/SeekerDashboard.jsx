@@ -10,7 +10,12 @@ import {
   MapPin,
   LogOut,
   Sparkles,
-  ArrowRight
+  ArrowRight,
+  CalendarDays,
+  RefreshCw,
+  CheckCircle,
+  Clock,
+  XCircle
 } from "lucide-react";
 
 const API_URL = "https://jobsphere-backend-6v1x.onrender.com";
@@ -39,6 +44,8 @@ function SeekerDashboard() {
   const [error, setError] = useState(
     isSeeker ? "" : "Please login with a job seeker account."
   );
+
+  const [refreshing, setRefreshing] = useState(false);
 
   const savedJobs = [
     "Data Analyst - Data Minds",
@@ -69,6 +76,7 @@ function SeekerDashboard() {
       setError("Unable to load your applications. Please try again.");
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   }, [user]);
 
@@ -78,9 +86,15 @@ function SeekerDashboard() {
     }
   }, [fetchApplications, isSeeker]);
 
-  const shortlistedCount = applications.filter(
-    (application) => application.status === "Shortlisted"
-  ).length;
+  const getCount = (status) =>
+    applications.filter(
+      (application) => (application.status || "Pending") === status
+    ).length;
+
+  const pendingCount = getCount("Pending");
+  const shortlistedCount = getCount("Shortlisted");
+  const selectedCount = getCount("Selected");
+  const rejectedCount = getCount("Rejected");
 
   const getStatusClass = (status) => {
     switch (status) {
@@ -93,6 +107,32 @@ function SeekerDashboard() {
       default:
         return "status-pending";
     }
+  };
+
+  const formatDate = (date) => {
+    if (!date) return "Date unavailable";
+
+    return new Date(date).toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric"
+    });
+  };
+
+  const getProgressStep = (status) => {
+    switch (status) {
+      case "Shortlisted":
+        return 2;
+      case "Selected":
+        return 3;
+      default:
+        return 1;
+    }
+  };
+
+  const handleRefresh = () => {
+    setRefreshing(true);
+    fetchApplications();
   };
 
   return (
@@ -170,31 +210,73 @@ function SeekerDashboard() {
           </div>
         </section>
 
-        <div className="dashboard-stats">
-          <div className="dashboard-stat">
-            <FileText size={25} />
-            <h2>{applications.length}</h2>
-            <p>Applied Jobs</p>
+        {/* APPLICATION TRACKER STATISTICS */}
+        <section className="dashboard-section">
+          <div className="tracker-heading">
+            <div>
+              <h2>Application Overview</h2>
+              <p>Track the progress of all your job applications.</p>
+            </div>
+
+            <button
+              type="button"
+              className="tracker-refresh-btn"
+              onClick={handleRefresh}
+              disabled={loading || refreshing || !isSeeker}
+            >
+              <RefreshCw size={16} />
+              {refreshing ? "Refreshing..." : "Refresh"}
+            </button>
           </div>
 
-          <div className="dashboard-stat">
-            <Bookmark size={25} />
-            <h2>{savedJobs.length}</h2>
-            <p>Saved Jobs</p>
-          </div>
+          <div className="dashboard-stats tracker-stats">
+            <div className="dashboard-stat">
+              <FileText size={25} />
+              <h2>{applications.length}</h2>
+              <p>Total Applications</p>
+            </div>
 
-          <div className="dashboard-stat">
-            <BriefcaseBusiness size={25} />
-            <h2>{shortlistedCount}</h2>
-            <p>Shortlisted</p>
-          </div>
-        </div>
+            <div className="dashboard-stat">
+              <Clock size={25} />
+              <h2>{pendingCount}</h2>
+              <p>Pending</p>
+            </div>
 
+            <div className="dashboard-stat">
+              <BriefcaseBusiness size={25} />
+              <h2>{shortlistedCount}</h2>
+              <p>Shortlisted</p>
+            </div>
+
+            <div className="dashboard-stat">
+              <CheckCircle size={25} />
+              <h2>{selectedCount}</h2>
+              <p>Selected</p>
+            </div>
+
+            <div className="dashboard-stat">
+              <XCircle size={25} />
+              <h2>{rejectedCount}</h2>
+              <p>Rejected</p>
+            </div>
+
+            <div className="dashboard-stat">
+              <Bookmark size={25} />
+              <h2>{savedJobs.length}</h2>
+              <p>Saved Jobs</p>
+            </div>
+          </div>
+        </section>
+
+        {/* MY APPLICATIONS */}
         <section
           className="dashboard-section"
           id="my-applications"
         >
           <h2>My Applications</h2>
+          <p className="tracker-subtitle">
+            View application details and check your latest recruitment status.
+          </p>
 
           {loading ? (
             <div className="empty-state">
@@ -228,40 +310,85 @@ function SeekerDashboard() {
             </div>
           ) : (
             <div className="application-list">
-              {applications.map((application) => (
-                <div className="application-card" key={application._id}>
-                  <div className="job-icon">
-                    <BriefcaseBusiness size={23} />
+              {applications.map((application) => {
+                const status = application.status || "Pending";
+                const progressStep = getProgressStep(status);
+
+                return (
+                  <div className="application-card tracker-application-card" key={application._id}>
+                    <div className="job-icon">
+                      <BriefcaseBusiness size={23} />
+                    </div>
+
+                    <div className="application-info tracker-application-info">
+                      <h3>
+                        {application.job?.title || "Job no longer available"}
+                      </h3>
+
+                      <p>
+                        {application.job?.company || "Company unavailable"}
+                      </p>
+
+                      <span>
+                        <MapPin size={14} />
+                        {application.job?.location || "Location unavailable"}
+                      </span>
+
+                      <span className="application-date">
+                        <CalendarDays size={14} />
+                        Applied on: {formatDate(application.createdAt)}
+                      </span>
+                    </div>
+
+                    <div className="tracker-status-area">
+                      <span
+                        className={`seeker-status ${getStatusClass(status)}`}
+                      >
+                        {status}
+                      </span>
+
+                      {status === "Rejected" ? (
+                        <div className="tracker-rejected-message">
+                          <XCircle size={16} />
+                          Application not selected
+                        </div>
+                      ) : (
+                        <div className="application-progress">
+                          <div className="progress-step">
+                            <span className={progressStep >= 1 ? "active" : ""}>
+                              1
+                            </span>
+                            <small>Applied</small>
+                          </div>
+
+                          <div className={`progress-line ${progressStep >= 2 ? "active" : ""}`} />
+
+                          <div className="progress-step">
+                            <span className={progressStep >= 2 ? "active" : ""}>
+                              2
+                            </span>
+                            <small>Shortlisted</small>
+                          </div>
+
+                          <div className={`progress-line ${progressStep >= 3 ? "active" : ""}`} />
+
+                          <div className="progress-step">
+                            <span className={progressStep >= 3 ? "active" : ""}>
+                              3
+                            </span>
+                            <small>Selected</small>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
-
-                  <div className="application-info">
-                    <h3>
-                      {application.job?.title || "Job no longer available"}
-                    </h3>
-
-                    <p>
-                      {application.job?.company || "Company unavailable"}
-                    </p>
-
-                    <span>
-                      <MapPin size={14} />
-                      {application.job?.location || "Location unavailable"}
-                    </span>
-                  </div>
-
-                  <span
-                    className={`seeker-status ${getStatusClass(
-                      application.status
-                    )}`}
-                  >
-                    {application.status || "Pending"}
-                  </span>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>
 
+        {/* SAVED JOBS */}
         <section
           className="dashboard-section"
           id="saved-jobs"
